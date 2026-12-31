@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.example.placement.security.CurrentUser;
 import com.example.placement.service.EnrollmentService;
 
 @RestController
@@ -19,7 +20,11 @@ public class EnrollmentController {
 
     private final EnrollmentService enrollmentService;
 
-    public EnrollmentController(EnrollmentService enrollmentService) {
+    private final CurrentUser currentUser;
+
+    public EnrollmentController(EnrollmentService enrollmentService,
+            CurrentUser currentUser) {
+        this.currentUser = currentUser;
         this.enrollmentService = enrollmentService;
     }
 
@@ -58,6 +63,8 @@ public class EnrollmentController {
     @GetMapping("/student/{studentId}")
     public ResponseEntity<List<EnrollmentResponse>> getByStudent(
             @PathVariable Long studentId) {
+
+        currentUser.requireAccessTo(studentId);
 
         List<EnrollmentResponse> response = enrollmentService
                 .getEnrollmentsByStudent(studentId)

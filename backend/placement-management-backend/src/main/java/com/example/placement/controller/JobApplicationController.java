@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.example.placement.dto.JobApplicationRequest;
 import com.example.placement.entity.JobApplication;
+import com.example.placement.security.CurrentUser;
 import com.example.placement.service.JobApplicationService;
 
 import jakarta.validation.Valid;
@@ -19,8 +20,13 @@ public class JobApplicationController {
 
     private final JobApplicationService applicationService;
 
+    private final CurrentUser currentUser;
+
     public JobApplicationController(
-            JobApplicationService applicationService) {
+            JobApplicationService applicationService,
+            CurrentUser currentUser) {
+
+        this.currentUser = currentUser;
 
         this.applicationService = applicationService;
     }
@@ -32,11 +38,19 @@ public class JobApplicationController {
 
         JobApplication application = toEntity(request);
 
+        Long studentId = request.getStudentId();
+
+        // Students apply as themselves and cannot choose the status.
+        if (currentUser.isStudent()) {
+            studentId = currentUser.studentId();
+            application.setStatus("APPLIED");
+        }
+
         JobApplication savedApplication =
                 applicationService
                     .createApplication(
                             application,
-                            request.getStudentId(),
+                            studentId,
                             request.getJobId());
 
         return new ResponseEntity<>(
@@ -48,7 +62,7 @@ public class JobApplicationController {
             getAllApplications() {
 
         return ResponseEntity.ok(
-                applicationService.getAllApplications());
+                ownOnly(applicationService.getAllApplications()));
     }
 
     @GetMapping("/{id}")
@@ -56,14 +70,19 @@ public class JobApplicationController {
             getApplicationById(
                     @PathVariable Long id) {
 
-        return ResponseEntity.ok(
-                applicationService.getApplicationById(id));
+        JobApplication application =
+                applicationService.getApplicationById(id);
+        currentUser.requireAccessTo(application.getStudent().getId());
+
+        return ResponseEntity.ok(application);
     }
 
     @GetMapping("/student/{studentId}")
     public ResponseEntity<List<JobApplication>>
             getByStudent(
                     @PathVariable Long studentId) {
+
+        currentUser.requireAccessTo(studentId);
 
         return ResponseEntity.ok(
                 applicationService.getByStudent(studentId));
@@ -74,7 +93,7 @@ public class JobApplicationController {
             getByJob(@PathVariable Long jobId) {
 
         return ResponseEntity.ok(
-                applicationService.getByJob(jobId));
+                ownOnly(applicationService.getByJob(jobId)));
     }
 
     @GetMapping("/status/{status}")
@@ -82,7 +101,7 @@ public class JobApplicationController {
             getByStatus(@PathVariable String status) {
 
         return ResponseEntity.ok(
-                applicationService.getByStatus(status));
+                ownOnly(applicationService.getByStatus(status)));
     }
 
     @PutMapping("/{id}")
@@ -93,22 +112,47 @@ public class JobApplicationController {
 
         JobApplication application = toEntity(request);
 
+        Long studentId = request.getStudentId();
+        Long jobId = request.getJobId();
+
+        // Students may edit their own application, but not its owner, job or status.
+        if (currentUser.isStudent()) {
+            JobApplication existing = applicationService.getApplicationById(id);
+            currentUser.requireAccessTo(existing.getStudent().getId());
+            application.setStatus(existing.getStatus());
+            application.setApplicationDate(existing.getApplicationDate());
+            studentId = null;
+            jobId = null;
+        }
+
         return ResponseEntity.ok(
                 applicationService.updateApplication(
-                        id,
-                        application,
-                        request.getStudentId(),
-                        request.getJobId()));
+                        id, application, studentId, jobId));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteApplication(
             @PathVariable Long id) {
 
+        if (currentUser.isStudent()) {
+            currentUser.requireAccessTo(applicationService
+                    .getApplicationById(id).getStudent().getId());
+        }
+
         applicationService.deleteApplication(id);
 
         return ResponseEntity.ok(
                 "Job application deleted successfully");
+    }
+
+    private List<JobApplication> ownOnly(List<JobApplication> applications) {
+        if (!currentUser.isStudent()) {
+            return applications;
+        }
+        Long own = currentUser.studentId();
+        return applications.stream()
+                .filter(a -> own.equals(a.getStudent().getId()))
+                .toList();
     }
 
     private JobApplication toEntity(JobApplicationRequest request) {
