@@ -1,5 +1,0 @@
-package com.example.placement.dto;
-
-public class RegisterRequest {
-
-}

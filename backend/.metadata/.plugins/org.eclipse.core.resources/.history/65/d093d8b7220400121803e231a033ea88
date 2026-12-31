@@ -1,5 +1,0 @@
-package com.example.placement.security;
-
-public class JwtService {
-
-}
