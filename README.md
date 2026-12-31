@@ -33,25 +33,8 @@ A full-stack web app for running a college's training and placement drive. Stude
 
 ## Project structure
 
-```
-placement-management/
-├── frontend/                           Angular app
-│   └── src/app/
-│       ├── pages/                      login, register, dashboard, courses, jobs,
-│       │                               applications, attendance, assessments
-│       ├── services/                   calls to the backend API
-│       ├── guards/                     blocks pages for signed-out users
-│       └── interceptors/               attaches the JWT to each request
-└── backend/placement-management-backend/   Spring Boot API
-    └── src/main/java/com/example/placement/
-        ├── controller/                 REST endpoints
-        ├── service/                    business logic
-        ├── repository/                 database access
-        ├── entity/                     database tables
-        ├── dto/                        request and response shapes
-        ├── security/                   JWT filter and token service
-        └── config/                     security rules
-```
+- `frontend/`: Angular app (pages, services, guards, interceptors)
+- `backend/placement-management-backend/`: Spring Boot REST API (controllers, services, repositories, entities, security)
 
 ## Getting started
 
@@ -113,10 +96,6 @@ All routes except `/api/auth/**` need an `Authorization: Bearer <token>` header.
 | `/api/applications` | Job applications, also by student, job or status |
 | `/api/attendance` | Attendance, also by enrollment or date |
 | `/api/assessments` | Assessments, also by enrollment or result |
-
-## Screenshots
-
-_Add screenshots of the login, dashboard, jobs and applications pages here._
 
 ## Author
 
