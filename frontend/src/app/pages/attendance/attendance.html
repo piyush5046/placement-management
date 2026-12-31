@@ -1,0 +1,21 @@
+<main class="records-page">
+  <header class="page-header"><h1>Attendance</h1><a routerLink="/dashboard">Dashboard</a></header>
+  @if (enrollments.length) {
+    <label for="enrollment">Select batch</label>
+    <select id="enrollment" [(ngModel)]="selectedEnrollmentId" (change)="loadAttendance()">
+      @for (enrollment of enrollments; track enrollment.id) {
+        <option [value]="enrollment.id">{{ enrollment.batch?.batchName || 'Enrollment ' + enrollment.id }}</option>
+      }
+    </select>
+  }
+  @if (isLoading) { <p>Loading attendance...</p> }
+  @else if (errorMessage) { <p class="error">{{ errorMessage }}</p> }
+  @else if (!attendance.length) { <p>No attendance records found.</p> }
+  @else {
+    <section class="record-list">
+      @for (record of attendance; track record.id) {
+        <article class="record-card"><strong>{{ record.attendanceDate }}</strong><span>{{ record.status }}</span><p>{{ record.remarks }}</p></article>
+      }
+    </section>
+  }
+</main>

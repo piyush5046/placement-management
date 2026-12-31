@@ -1,0 +1,33 @@
+.courses-page {
+  min-height: 100vh;
+  padding: 32px;
+  background: #f3f6fb;
+  font-family: Arial, sans-serif;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.page-header a {
+  color: #155eef;
+  text-decoration: none;
+}
+
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.course-card {
+  padding: 22px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 8%);
+}
+
+.error { color: #c62828; }

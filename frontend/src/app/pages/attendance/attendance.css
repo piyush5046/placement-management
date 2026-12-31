@@ -1,0 +1,9 @@
+.records-page { min-height: 100vh; padding: 32px; background: #f3f6fb; font-family: Arial, sans-serif; }
+.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+a { color: #155eef; text-decoration: none; }
+select { padding: 10px; min-width: 280px; margin: 8px 0 20px; }
+.record-list { display: grid; gap: 14px; max-width: 720px; }
+.record-card { display: flex; gap: 18px; align-items: center; padding: 18px; background: white; border-radius: 10px; box-shadow: 0 4px 16px rgb(0 0 0 / 8%); }
+.record-card span { color: #155eef; font-weight: 700; }
+.record-card p { margin: 0; color: #667085; }
+.error { color: #c62828; }

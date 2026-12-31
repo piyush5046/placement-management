@@ -1,0 +1,35 @@
+<main class="applications-page">
+  <header class="page-header">
+    <div>
+      <h1>My Applications</h1>
+      <p>Track the jobs you have applied for.</p>
+    </div>
+    <a routerLink="/dashboard">Dashboard</a>
+  </header>
+
+  @if (isLoading) {
+    <p>Loading applications...</p>
+  } @else if (errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+  } @else if (applications.length === 0) {
+    <p>You have not applied for any jobs yet.</p>
+    <a routerLink="/jobs">Browse jobs</a>
+  } @else {
+    <section class="application-list">
+      @for (application of applications; track application.id) {
+        <article class="application-card">
+          <h2>{{ application.job?.jobTitle || 'Job application' }}</h2>
+          <p><strong>Company:</strong> {{ application.job?.companyName || 'Not available' }}</p>
+          <p><strong>Applied on:</strong> {{ application.applicationDate }}</p>
+          <p><strong>Status:</strong> <span class="status">{{ application.status }}</span></p>
+          @if (application.resumeUrl) {
+            <p><strong>Resume:</strong> <a [href]="application.resumeUrl" target="_blank">Open resume</a></p>
+          }
+          @if (application.coverLetter) {
+            <p><strong>Cover letter:</strong> {{ application.coverLetter }}</p>
+          }
+        </article>
+      }
+    </section>
+  }
+</main>

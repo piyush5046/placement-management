@@ -1,0 +1,27 @@
+<main class="register-page">
+  <section class="register-card">
+    <h1>Create account</h1>
+    <p>Register as a student to access placement courses and jobs.</p>
+
+    <form (ngSubmit)="submit()" #registerForm="ngForm">
+      <label for="username">Username</label>
+      <input id="username" name="username" [(ngModel)]="username" required autocomplete="username" />
+
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" [(ngModel)]="email" required email autocomplete="email" />
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" [(ngModel)]="password" required minlength="6" autocomplete="new-password" />
+
+      @if (errorMessage) {
+        <p class="error">{{ errorMessage }}</p>
+      }
+
+      <button type="submit" [disabled]="registerForm.invalid || isSubmitting">
+        {{ isSubmitting ? 'Creating account...' : 'Create account' }}
+      </button>
+    </form>
+
+    <p class="login-link">Already registered? <a routerLink="/login">Sign in</a></p>
+  </section>
+</main>

@@ -1,0 +1,23 @@
+import { Routes } from '@angular/router';
+import { Login } from './pages/login/login';
+import { Dashboard } from './pages/dashboard/dashboard';
+import { authGuard } from './guards/auth.guard';
+import { Courses } from './pages/courses/courses';
+import { Register } from './pages/register/register';
+import { Jobs } from './pages/jobs/jobs';
+import { Applications } from './pages/applications/applications';
+import { AttendancePage } from './pages/attendance/attendance';
+import { Assessments } from './pages/assessments/assessments';
+
+export const routes: Routes = [
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: 'login', component: Login },
+  { path: 'register', component: Register },
+  { path: 'dashboard', component: Dashboard, canActivate: [authGuard] },
+  { path: 'courses', component: Courses, canActivate: [authGuard] },
+  { path: 'jobs', component: Jobs, canActivate: [authGuard] },
+  { path: 'applications', component: Applications, canActivate: [authGuard] },
+  { path: 'attendance', component: AttendancePage, canActivate: [authGuard] },
+  { path: 'assessments', component: Assessments, canActivate: [authGuard] },
+  { path: '**', redirectTo: 'login' },
+];

@@ -1,0 +1,5 @@
+package com.example.placement.repository;
+
+public class UserRepository {
+
+}

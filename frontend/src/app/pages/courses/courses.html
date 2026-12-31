@@ -1,0 +1,28 @@
+<main class="courses-page">
+  <header class="page-header">
+    <div>
+      <h1>Courses</h1>
+      <p>Explore available placement training courses.</p>
+    </div>
+    <a routerLink="/dashboard">Dashboard</a>
+  </header>
+
+  @if (isLoading) {
+    <p>Loading courses...</p>
+  } @else if (errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+  } @else if (courses.length === 0) {
+    <p>No courses are available yet.</p>
+  } @else {
+    <section class="course-grid">
+      @for (course of courses; track course.id) {
+        <article class="course-card">
+          <h2>{{ course.courseName }}</h2>
+          <p>{{ course.description }}</p>
+          <p><strong>Duration:</strong> {{ course.duration }}</p>
+          <p><strong>Technology:</strong> {{ course.technology }}</p>
+        </article>
+      }
+    </section>
+  }
+</main>

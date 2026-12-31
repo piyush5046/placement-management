@@ -1,0 +1,5 @@
+package com.example.placement.config;
+
+public class SecurityConfig {
+
+}

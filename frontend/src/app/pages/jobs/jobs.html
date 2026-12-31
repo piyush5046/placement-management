@@ -1,0 +1,52 @@
+<main class="jobs-page">
+  <header class="page-header">
+    <div>
+      <h1>Job Opportunities</h1>
+      <p>Find a job and submit your application.</p>
+    </div>
+    <a routerLink="/dashboard">Dashboard</a>
+  </header>
+
+  @if (isLoading) {
+    <p>Loading jobs...</p>
+  } @else if (errorMessage && !selectedJob) {
+    <p class="error">{{ errorMessage }}</p>
+  } @else if (jobs.length === 0) {
+    <p>No jobs are available yet.</p>
+  } @else {
+    <section class="job-grid">
+      @for (job of jobs; track job.id) {
+        <article class="job-card">
+          <h2>{{ job.jobTitle }}</h2>
+          <p><strong>{{ job.companyName }}</strong> · {{ job.location }}</p>
+          <p>{{ job.description }}</p>
+          <p><strong>Skills:</strong> {{ job.requiredSkills }}</p>
+          <p><strong>Salary:</strong> {{ job.salary }}</p>
+          <p><strong>Deadline:</strong> {{ job.applicationDeadline }}</p>
+          <button type="button" (click)="openApplication(job)">Apply</button>
+        </article>
+      }
+    </section>
+  }
+
+  @if (selectedJob) {
+    <section class="application-panel">
+      <h2>Apply for {{ selectedJob.jobTitle }}</h2>
+      <form (ngSubmit)="submitApplication()" #applicationForm="ngForm">
+        <label for="resumeUrl">Resume URL</label>
+        <input id="resumeUrl" name="resumeUrl" [(ngModel)]="resumeUrl" />
+
+        <label for="coverLetter">Cover letter</label>
+        <textarea id="coverLetter" name="coverLetter" [(ngModel)]="coverLetter"></textarea>
+
+        @if (errorMessage) { <p class="error">{{ errorMessage }}</p> }
+        <button type="submit" [disabled]="applicationForm.invalid || isSubmitting">
+          {{ isSubmitting ? 'Submitting...' : 'Submit application' }}
+        </button>
+        <button type="button" class="cancel" (click)="selectedJob = null">Cancel</button>
+      </form>
+    </section>
+  }
+
+  @if (message) { <p class="success">{{ message }}</p> }
+</main>

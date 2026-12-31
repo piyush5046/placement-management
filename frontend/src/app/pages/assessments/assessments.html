@@ -1,0 +1,26 @@
+<main class="records-page">
+  <header class="page-header"><h1>Assessment Results</h1><a routerLink="/dashboard">Dashboard</a></header>
+  @if (enrollments.length) {
+    <label for="enrollment">Select batch</label>
+    <select id="enrollment" [(ngModel)]="selectedEnrollmentId" (change)="loadAssessments()">
+      @for (enrollment of enrollments; track enrollment.id) {
+        <option [value]="enrollment.id">{{ enrollment.batch?.batchName || 'Enrollment ' + enrollment.id }}</option>
+      }
+    </select>
+  }
+  @if (isLoading) { <p>Loading assessments...</p> }
+  @else if (errorMessage) { <p class="error">{{ errorMessage }}</p> }
+  @else if (!assessments.length) { <p>No assessment results found.</p> }
+  @else {
+    <section class="record-list">
+      @for (assessment of assessments; track assessment.id) {
+        <article class="assessment-card">
+          <h2>{{ assessment.assessmentName }}</h2>
+          <p>{{ assessment.assessmentDate }}</p>
+          <strong>{{ assessment.marks }} / {{ assessment.totalMarks }}</strong>
+          <span>{{ assessment.result }}</span>
+        </article>
+      }
+    </section>
+  }
+</main>

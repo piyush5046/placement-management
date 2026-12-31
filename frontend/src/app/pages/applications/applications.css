@@ -1,0 +1,19 @@
+.applications-page {
+  min-height: 100vh;
+  padding: 32px;
+  background: #f3f6fb;
+  font-family: Arial, sans-serif;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.page-header a, a { color: #155eef; text-decoration: none; }
+.application-list { display: grid; gap: 18px; max-width: 760px; }
+.application-card { padding: 22px; background: white; border-radius: 10px; box-shadow: 0 4px 16px rgb(0 0 0 / 8%); }
+.status { font-weight: 700; color: #155eef; }
+.error { color: #c62828; }
