@@ -2,6 +2,8 @@
 
 A full-stack web app for running a college's training and placement drive. Students browse courses and jobs and apply for openings; trainers record attendance and assessments; admins manage courses, batches and job postings.
 
+The web app currently covers registration, login, browsing, applying for jobs and viewing records. Admin and Trainer actions, and editing or deleting applications, are available through the REST API.
+
 ## Features
 
 - Register and log in with JWT-based authentication
@@ -19,7 +21,9 @@ A full-stack web app for running a college's training and placement drive. Stude
 | Courses | View, add, edit, delete | View | View |
 | Batches | View, add, edit, delete | View, add, edit, delete | View |
 | Jobs | View, add, edit, delete | View | View |
-| Job applications | View, add, edit, delete | View | View, add, edit, delete |
+| Job applications | View, add, edit, delete | View | Own only: view, add, edit, delete (not status) |
+| Enrollments | View, add, edit, delete | View | View own |
+| Student profiles | Add | No access | No access |
 | Attendance and assessments | View, add, edit, delete | View, add, edit, delete | View |
 
 ## Tech stack
@@ -80,6 +84,17 @@ npm start
 
 Open `http://localhost:4200` in your browser.
 
+### 5. Create an Admin or Trainer
+
+Registration always creates a Student. To change a role, register the account, then run this in MySQL:
+
+```sql
+USE placement_db;
+UPDATE users SET role = 'ADMIN' WHERE username = 'your-username';
+```
+
+Use `'TRAINER'` for a trainer, then log in again.
+
 ## API overview
 
 All routes except `/api/auth/**` need an `Authorization: Bearer <token>` header.
@@ -90,7 +105,7 @@ All routes except `/api/auth/**` need an `Authorization: Bearer <token>` header.
 | `POST /api/auth/login` | Log in and receive a token |
 | `/api/courses` | Courses |
 | `/api/batches` | Batches, also by course |
-| `/api/students` | Student profiles |
+| `POST /api/students` | Create a student profile (Admin only) |
 | `/api/enrollments` | Enrollments, also by student or batch |
 | `/api/jobs` | Jobs, with search by title, location and company |
 | `/api/applications` | Job applications, also by student, job or status |
