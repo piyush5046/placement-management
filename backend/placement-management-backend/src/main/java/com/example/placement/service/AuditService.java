@@ -4,6 +4,9 @@ import com.example.placement.entity.AuditLog;
 import com.example.placement.entity.User;
 import com.example.placement.repository.AuditLogRepository;
 import com.example.placement.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
@@ -16,20 +19,21 @@ import java.util.List;
 @Service
 public class AuditService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(AuditService.class);
+
     private final AuditLogRepository auditLogRepository;
     private final UserRepository userRepository;
 
-    public AuditService(AuditLogRepository auditLogRepository, 
+    public AuditService(AuditLogRepository auditLogRepository,
                        UserRepository userRepository) {
         this.auditLogRepository = auditLogRepository;
         this.userRepository = userRepository;
     }
 
-    public void logAudit(String action, String entityType, Long entityId, 
-                        Object oldValue, Object newValue, String description) {
+    public void logAudit(String action, String entityType, Long entityId, String description) {
         try {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            
+
             if (authentication == null || !authentication.isAuthenticated()) {
                 return;
             }
@@ -41,31 +45,27 @@ public class AuditService {
                 return;
             }
 
-            String oldValueStr = oldValue != null ? oldValue.toString() : null;
-            String newValueStr = newValue != null ? newValue.toString() : null;
-
             AuditLog auditLog = new AuditLog(
                 user,
                 action,
                 entityType,
                 entityId,
-                oldValueStr,
-                newValueStr,
+                null,
+                null,
                 LocalDateTime.now(),
                 description
             );
 
             auditLogRepository.save(auditLog);
-        } catch (Exception e) {
-            System.err.println("Error logging audit: " + e.getMessage());
-            e.printStackTrace();
+        } catch (DataAccessException e) {
+            LOGGER.warn("Unable to persist audit event for {} {} {}", action, entityType, entityId, e);
         }
     }
 
     public void logRoute(String route) {
         try {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            
+
             if (authentication == null || !authentication.isAuthenticated()) {
                 return;
             }
@@ -89,8 +89,8 @@ public class AuditService {
             );
 
             auditLogRepository.save(auditLog);
-        } catch (Exception e) {
-            System.err.println("Error logging route: " + e.getMessage());
+        } catch (DataAccessException e) {
+            LOGGER.warn("Unable to persist route audit event", e);
         }
     }
 

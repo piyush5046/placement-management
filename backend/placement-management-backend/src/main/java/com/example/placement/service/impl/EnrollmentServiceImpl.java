@@ -10,6 +10,7 @@ import com.example.placement.entity.Student;
 import com.example.placement.repository.BatchRepository;
 import com.example.placement.repository.EnrollmentRepository;
 import com.example.placement.repository.StudentRepository;
+import com.example.placement.security.Audit;
 import com.example.placement.service.EnrollmentService;
 
 @Service
@@ -30,6 +31,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     }
 
     @Override
+    @Audit(action = "CREATE", entityType = "Enrollment")
     public Enrollment createEnrollment(
             Enrollment enrollment,
             Long studentId,
@@ -75,6 +77,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     }
 
     @Override
+    @Audit(action = "UPDATE", entityType = "Enrollment")
     public Enrollment updateEnrollment(
             Long id, Enrollment enrollmentDetails) {
 
@@ -112,6 +115,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     }
 
     @Override
+    @Audit(action = "DELETE", entityType = "Enrollment")
     public void deleteEnrollment(Long id) {
         Enrollment enrollment = getEnrollmentById(id);
         enrollmentRepository.delete(enrollment);

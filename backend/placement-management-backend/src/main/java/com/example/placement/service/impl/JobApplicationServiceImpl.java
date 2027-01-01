@@ -10,6 +10,7 @@ import com.example.placement.entity.Student;
 import com.example.placement.repository.JobApplicationRepository;
 import com.example.placement.repository.JobRepository;
 import com.example.placement.repository.StudentRepository;
+import com.example.placement.security.Audit;
 import com.example.placement.service.JobApplicationService;
 
 @Service
@@ -31,6 +32,7 @@ public class JobApplicationServiceImpl
     }
 
     @Override
+    @Audit(action = "CREATE", entityType = "JobApplication")
     public JobApplication createApplication(
             JobApplication application,
             Long studentId,
@@ -86,6 +88,7 @@ public class JobApplicationServiceImpl
     }
 
     @Override
+    @Audit(action = "UPDATE", entityType = "JobApplication")
     public JobApplication updateApplication(
             Long id,
             JobApplication applicationDetails,
@@ -130,6 +133,7 @@ public class JobApplicationServiceImpl
     }
 
     @Override
+    @Audit(action = "DELETE", entityType = "JobApplication")
     public void deleteApplication(Long id) {
         JobApplication application =
                 getApplicationById(id);

@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.example.placement.entity.Job;
 import com.example.placement.repository.JobRepository;
+import com.example.placement.security.Audit;
 import com.example.placement.service.JobService;
 
 @Service
@@ -18,6 +19,7 @@ public class JobServiceImpl implements JobService {
     }
 
     @Override
+    @Audit(action = "CREATE", entityType = "Job")
     public Job createJob(Job job) {
         return jobRepository.save(job);
     }
@@ -54,6 +56,7 @@ public class JobServiceImpl implements JobService {
     }
 
     @Override
+    @Audit(action = "UPDATE", entityType = "Job")
     public Job updateJob(Long id, Job jobDetails) {
         Job existingJob = getJobById(id);
 
@@ -71,6 +74,7 @@ public class JobServiceImpl implements JobService {
     }
 
     @Override
+    @Audit(action = "DELETE", entityType = "Job")
     public void deleteJob(Long id) {
         Job job = getJobById(id);
         jobRepository.delete(job);

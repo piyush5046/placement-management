@@ -8,6 +8,7 @@ import com.example.placement.entity.Batch;
 import com.example.placement.entity.Course;
 import com.example.placement.repository.BatchRepository;
 import com.example.placement.repository.CourseRepository;
+import com.example.placement.security.Audit;
 import com.example.placement.service.BatchService;
 
 @Service
@@ -23,6 +24,7 @@ public class BatchServiceImpl implements BatchService {
     }
 
     @Override
+    @Audit(action = "CREATE", entityType = "Batch")
     public Batch createBatch(Batch batch) {
         Long courseId = batch.getCourse().getId();
 
@@ -53,6 +55,7 @@ public class BatchServiceImpl implements BatchService {
     }
 
     @Override
+    @Audit(action = "UPDATE", entityType = "Batch")
     public Batch updateBatch(Long id, Batch batchDetails) {
         Batch existingBatch = getBatchById(id);
 
@@ -75,6 +78,7 @@ public class BatchServiceImpl implements BatchService {
     }
 
     @Override
+    @Audit(action = "DELETE", entityType = "Batch")
     public void deleteBatch(Long id) {
         Batch batch = getBatchById(id);
         batchRepository.delete(batch);

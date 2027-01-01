@@ -9,6 +9,7 @@ import com.example.placement.entity.Attendance;
 import com.example.placement.entity.Enrollment;
 import com.example.placement.repository.AttendanceRepository;
 import com.example.placement.repository.EnrollmentRepository;
+import com.example.placement.security.Audit;
 import com.example.placement.service.AttendanceService;
 
 @Service
@@ -27,6 +28,7 @@ public class AttendanceServiceImpl
     }
 
     @Override
+    @Audit(action = "CREATE", entityType = "Attendance")
     public Attendance createAttendance(
             Attendance attendance,
             Long enrollmentId) {
@@ -70,6 +72,7 @@ public class AttendanceServiceImpl
     }
 
     @Override
+    @Audit(action = "UPDATE", entityType = "Attendance")
     public Attendance updateAttendance(
             Long id,
             Attendance attendanceDetails,
@@ -102,6 +105,7 @@ public class AttendanceServiceImpl
     }
 
     @Override
+    @Audit(action = "DELETE", entityType = "Attendance")
     public void deleteAttendance(Long id) {
         Attendance attendance = getAttendanceById(id);
         attendanceRepository.delete(attendance);

@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.example.placement.entity.Student;
 import com.example.placement.repository.StudentRepository;
+import com.example.placement.security.Audit;
 import com.example.placement.service.StudentService;
 
 @Service
@@ -18,6 +19,7 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
+    @Audit(action = "CREATE", entityType = "Student")
     public Student createStudent(Student student) {
         return studentRepository.save(student);
     }
@@ -35,6 +37,7 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
+    @Audit(action = "UPDATE", entityType = "Student")
     public Student updateStudent(Long id, Student studentDetails) {
         Student existingStudent = getStudentById(id);
 
@@ -48,6 +51,7 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
+    @Audit(action = "DELETE", entityType = "Student")
     public void deleteStudent(Long id) {
         Student student = getStudentById(id);
         studentRepository.delete(student);
