@@ -8,6 +8,8 @@ interface LoginResponse {
   token: string;
   type: string;
   studentId?: number;
+  userId?: number;
+  role?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -25,6 +27,12 @@ export class AuthService {
         if (response.studentId) {
           localStorage.setItem('placement_student_id', String(response.studentId));
         }
+        if (response.userId) {
+          localStorage.setItem('placement_user_id', String(response.userId));
+        }
+        if (response.role) {
+          localStorage.setItem('placement_user_role', response.role);
+        }
       }));
   }
 
@@ -39,6 +47,8 @@ export class AuthService {
   logout(): void {
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem('placement_student_id');
+    localStorage.removeItem('placement_user_id');
+    localStorage.removeItem('placement_user_role');
     this.router.navigate(['/login']);
   }
 
@@ -48,5 +58,13 @@ export class AuthService {
 
   isLoggedIn(): boolean {
     return !!this.getToken();
+  }
+
+  getUserRole(): string | null {
+    return localStorage.getItem('placement_user_role');
+  }
+
+  isAdmin(): boolean {
+    return this.getUserRole() === 'ADMIN';
   }
 }

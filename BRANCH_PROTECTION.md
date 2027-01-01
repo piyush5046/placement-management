@@ -94,7 +94,7 @@ ENROLLMENT_FEATURE_SUMMARY.md     (Enrollments PR details)
 Triggers: PR changes to frontend/ or push to main/develop
 Steps:
   1. Checkout code
-  2. Setup Node.js 18.x
+  2. Setup Node.js 24.x
   3. npm ci (clean install)
   4. npm run build
   5. npm run test
