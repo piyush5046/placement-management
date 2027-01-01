@@ -47,7 +47,7 @@ The Placement Management System is an end-to-end solution for educational instit
 
 ---
 
-## ✨ Features (16/16 Complete)
+## ✨ Features 
 
 ### Core Features
 - ✅ **User Authentication** - Secure JWT-based authentication with login/registration
