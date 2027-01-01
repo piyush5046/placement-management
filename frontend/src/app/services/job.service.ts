@@ -13,6 +13,16 @@ export interface Job {
   applicationDeadline: string;
 }
 
+export interface JobRequest {
+  jobTitle: string;
+  companyName: string;
+  description: string;
+  location: string;
+  salary: number;
+  requiredSkills: string;
+  applicationDeadline: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class JobService {
   private readonly http = inject(HttpClient);
@@ -20,5 +30,21 @@ export class JobService {
 
   getJobs(): Observable<Job[]> {
     return this.http.get<Job[]>(this.apiUrl);
+  }
+
+  getById(id: number): Observable<Job> {
+    return this.http.get<Job>(`${this.apiUrl}/${id}`);
+  }
+
+  create(request: JobRequest): Observable<Job> {
+    return this.http.post<Job>(this.apiUrl, request);
+  }
+
+  update(id: number, request: JobRequest): Observable<Job> {
+    return this.http.put<Job>(`${this.apiUrl}/${id}`, request);
+  }
+
+  delete(id: number): Observable<string> {
+    return this.http.delete<string>(`${this.apiUrl}/${id}`);
   }
 }

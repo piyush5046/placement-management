@@ -12,6 +12,7 @@ import { Assessments } from './pages/assessments/assessments';
 import { Enrollments } from './pages/enrollments/enrollments';
 import { Batches } from './pages/batches/batches';
 import { CoursesManagement } from './pages/courses-management/courses-management';
+import { JobsManagement } from './pages/jobs-management/jobs-management';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -23,6 +24,7 @@ export const routes: Routes = [
   { path: 'courses-management', component: CoursesManagement, canActivate: [authGuard] },
   { path: 'batches', component: Batches, canActivate: [authGuard] },
   { path: 'jobs', component: Jobs, canActivate: [authGuard] },
+  { path: 'jobs-management', component: JobsManagement, canActivate: [authGuard] },
   { path: 'applications', component: Applications, canActivate: [authGuard] },
   { path: 'enrollments', component: Enrollments, canActivate: [authGuard] },
   { path: 'attendance', component: AttendancePage, canActivate: [authGuard] },

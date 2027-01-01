@@ -1,0 +1,218 @@
+<main class="jobs-management-page">
+  <header class="page-header">
+    <div>
+      <h1>Job Management</h1>
+      <p>Post, edit, and manage job opportunities.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" (click)="openModal()">
+        + Post Job
+      </button>
+      <a routerLink="/dashboard">Dashboard</a>
+    </div>
+  </header>
+
+  @if (message) {
+    <div class="message success">{{ message }}</div>
+  }
+  @if (errorMessage) {
+    <div class="message error">{{ errorMessage }}</div>
+  }
+
+  <!-- Filters -->
+  <section class="filters">
+    <div class="filter-group">
+      <label for="searchTerm">Search Jobs:</label>
+      <input
+        id="searchTerm"
+        type="text"
+        [(ngModel)]="filters.searchTerm"
+        (keyup)="onFilterChange()"
+        placeholder="Search by job title or description..."
+      />
+    </div>
+    <div class="filter-group">
+      <label for="companyName">Filter by Company:</label>
+      <input
+        id="companyName"
+        type="text"
+        [(ngModel)]="filters.companyName"
+        (keyup)="onFilterChange()"
+        placeholder="Company name..."
+      />
+    </div>
+    <div class="filter-group">
+      <label for="location">Filter by Location:</label>
+      <input
+        id="location"
+        type="text"
+        [(ngModel)]="filters.location"
+        (keyup)="onFilterChange()"
+        placeholder="Location..."
+      />
+    </div>
+  </section>
+
+  @if (isLoading) {
+    <p class="loading">Loading jobs...</p>
+  } @else if (jobs.length === 0) {
+    <p class="no-data">No jobs found.</p>
+  } @else {
+    <section class="jobs-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Job Title</th>
+            <th>Company</th>
+            <th>Location</th>
+            <th>Skills</th>
+            <th>Salary</th>
+            <th>Deadline</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (job of jobs; track job.id) {
+            <tr>
+              <td>{{ job.jobTitle }}</td>
+              <td>{{ job.companyName }}</td>
+              <td>{{ job.location }}</td>
+              <td>{{ job.requiredSkills }}</td>
+              <td>{{ formatSalary(job.salary) }}</td>
+              <td>{{ job.applicationDeadline }}</td>
+              <td class="actions">
+                <button class="btn btn-edit" (click)="openModal(job)">Edit</button>
+                <button class="btn btn-delete" (click)="deleteJob(job.id)">Delete</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+
+  <!-- Modal -->
+  @if (showModal) {
+    <div class="modal-backdrop">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>{{ isEditMode ? 'Edit Job' : 'Post New Job' }}</h2>
+          <button class="close-btn" (click)="closeModal()">×</button>
+        </div>
+
+        <div class="modal-body">
+          @if (message) {
+            <div class="message success">{{ message }}</div>
+          }
+          @if (errorMessage) {
+            <div class="message error">{{ errorMessage }}</div>
+          }
+
+          <form (ngSubmit)="submitForm()">
+            <div class="form-group">
+              <label for="jobTitle">Job Title *</label>
+              <input
+                id="jobTitle"
+                type="text"
+                [(ngModel)]="form.jobTitle"
+                name="jobTitle"
+                placeholder="e.g., Senior Software Engineer"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="companyName">Company Name *</label>
+              <input
+                id="companyName"
+                type="text"
+                [(ngModel)]="form.companyName"
+                name="companyName"
+                placeholder="e.g., TechCorp Inc."
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="location">Location *</label>
+              <input
+                id="location"
+                type="text"
+                [(ngModel)]="form.location"
+                name="location"
+                placeholder="e.g., Bangalore"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="description">Job Description *</label>
+              <textarea
+                id="description"
+                [(ngModel)]="form.description"
+                name="description"
+                placeholder="Describe the role, responsibilities, and company..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="requiredSkills">Required Skills *</label>
+              <input
+                id="requiredSkills"
+                type="text"
+                [(ngModel)]="form.requiredSkills"
+                name="requiredSkills"
+                placeholder="e.g., Java, Spring Boot, SQL"
+                required
+              />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="salary">Salary (INR) *</label>
+                <input
+                  id="salary"
+                  type="number"
+                  [(ngModel)]="form.salary"
+                  name="salary"
+                  placeholder="e.g., 1000000"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="applicationDeadline">Application Deadline *</label>
+                <input
+                  id="applicationDeadline"
+                  type="date"
+                  [(ngModel)]="form.applicationDeadline"
+                  name="applicationDeadline"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                (click)="closeModal()"
+                [disabled]="isSubmitting"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="isSubmitting"
+              >
+                {{ isSubmitting ? 'Saving...' : isEditMode ? 'Update Job' : 'Post Job' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  }
+</main>
