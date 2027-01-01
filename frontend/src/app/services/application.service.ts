@@ -62,7 +62,7 @@ export class ApplicationService {
   }
 
   updateStatus(id: number, statusUpdate: StatusUpdate): Observable<JobApplication> {
-    return this.http.put<JobApplication>(`${this.apiUrl}/${id}`, statusUpdate);
+    return this.http.patch<JobApplication>(`${this.apiUrl}/${id}/status`, statusUpdate);
   }
 
   updateApplication(id: number, request: JobApplicationRequest): Observable<JobApplication> {

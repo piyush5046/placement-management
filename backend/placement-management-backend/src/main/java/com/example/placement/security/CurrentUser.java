@@ -21,6 +21,12 @@ public class CurrentUser {
                 .anyMatch(a -> "ROLE_STUDENT".equals(a.getAuthority()));
     }
 
+    public Long userId() {
+        return userRepository.findByUsername(authentication().getName())
+                .map(user -> user.getId())
+                .orElseThrow(() -> new AccessDeniedException("User not found"));
+    }
+
     public Long studentId() {
         return userRepository.findByUsername(authentication().getName())
                 .map(user -> user.getStudent())

@@ -110,6 +110,21 @@ logging.level.com.example.placement=INFO
 
 ---
 
+## Updating Existing Production Databases
+
+Production runs Hibernate with `ddl-auto=validate`, so apply the notification
+schema before deploying this release. From the repository root, run:
+
+```bash
+mysql --host=<db-host> --user=<db-user> --password <database-name> \
+  < backend/placement-management-backend/src/main/resources/db/manual/V21__notifications.sql
+```
+
+The script creates the notification table, recipient index, and user foreign
+key. It is safe to run again if the table already exists.
+
+---
+
 ## Docker Deployment
 
 ### Step 1: Create Dockerfile

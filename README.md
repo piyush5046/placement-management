@@ -2,7 +2,7 @@
 
 A comprehensive full-stack web application for managing academic placements, student applications, and job postings. Built with Angular, Spring Boot, and MySQL with enterprise-grade security and audit logging.
 
-**Status:** ✅ **COMPLETE** - All 16 features delivered and production-ready
+**Status:** ✅ **COMPLETE** - All 17 features delivered and production-ready
 
 ---
 
@@ -59,6 +59,7 @@ The Placement Management System is an end-to-end solution for educational instit
 - ✅ **Job Management** - Create and manage job postings by companies
 - ✅ **Job Applications** - Apply for jobs with resume and cover letter
 - ✅ **Application Status Management** - Track and update application status through workflow
+- ✅ **In-App Notifications** - Live alerts for application status changes and new job postings
 
 ### Academic Features
 - ✅ **Batch Management** - Organize students into batches/cohorts
@@ -303,6 +304,7 @@ POST   /applications            # Create application
 PUT    /applications/{id}       # Update application
 DELETE /applications/{id}       # Delete application
 GET    /applications/status/{status} # Filter by status
+PATCH  /applications/{id}/status     # Update status (admin)
 ```
 
 #### Additional Endpoints
@@ -313,7 +315,17 @@ Attendance:  GET/POST /attendance
 Assessments: GET/POST /assessments
 Audit Logs:  GET /audit-logs
 Routes:      GET /audit-logs/routes, POST /audit-logs/route
+Notifications: GET /notifications, GET /notifications/unread-count,
+               PATCH /notifications/{id}/read, GET /notifications/stream (SSE)
 ```
+
+Application status changes are available to administrators through
+`PATCH /applications/{id}/status`. Students receive live notifications when
+their application status changes and when a new job is posted. The notification
+center keeps the latest 50 notifications and tracks unread state.
+For existing production databases, apply the
+[notification schema script](./backend/placement-management-backend/src/main/resources/db/manual/V21__notifications.sql)
+before deploying because production uses Hibernate schema validation.
 
 Successful create, update, and delete operations for students, jobs, applications,
 enrollments, attendance, assessments, batches, and courses are recorded with the

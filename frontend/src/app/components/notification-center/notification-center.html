@@ -1,0 +1,52 @@
+@if (isVisible) {
+  <section class="notification-center">
+    <button
+      type="button"
+      class="notification-toggle"
+      aria-label="Notifications"
+      [attr.aria-expanded]="isOpen"
+      (click)="toggle()"
+    >
+      <span>Notifications</span>
+      @if ((unreadCount$ | async); as unreadCount) {
+        @if (unreadCount > 0) {
+          <span class="notification-count">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+        }
+      }
+    </button>
+
+    @if (isOpen) {
+      <section class="notification-panel" aria-label="Recent notifications">
+        <h2>Notifications</h2>
+        @if (error$ | async; as errorMessage) {
+          <p class="notification-error" role="alert">{{ errorMessage }}</p>
+        }
+        @if (actionError) {
+          <p class="notification-error" role="alert">{{ actionError }}</p>
+        }
+        @if (notifications$ | async; as notifications) {
+          @if (notifications.length === 0) {
+            <p class="notification-empty">You're all caught up.</p>
+          } @else {
+            <div class="notification-list">
+              @for (notification of notifications; track notification.id) {
+                <button
+                  type="button"
+                  class="notification-item"
+                  [class.unread]="!notification.read"
+                  (click)="openNotification(notification)"
+                >
+                  <span class="notification-title">{{ notification.title }}</span>
+                  <span>{{ notification.message }}</span>
+                  <time [attr.datetime]="notification.createdAt">
+                    {{ notification.createdAt | date: 'short' }}
+                  </time>
+                </button>
+              }
+            </div>
+          }
+        }
+      </section>
+    }
+  </section>
+}
