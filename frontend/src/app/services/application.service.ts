@@ -17,10 +17,23 @@ export interface JobApplication {
   status: string;
   resumeUrl: string;
   coverLetter: string;
+  student?: {
+    id: number;
+    firstName: string;
+    lastName: string;
+    email: string;
+  };
   job?: {
+    id: number;
     jobTitle: string;
     companyName: string;
+    location: string;
   };
+}
+
+export interface StatusUpdate {
+  status: 'APPLIED' | 'UNDER_REVIEW' | 'SHORTLISTED' | 'REJECTED' | 'SELECTED';
+  comments?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -34,5 +47,29 @@ export class ApplicationService {
 
   getByStudent(studentId: number): Observable<JobApplication[]> {
     return this.http.get<JobApplication[]>(`${this.apiUrl}/student/${studentId}`);
+  }
+
+  getAllApplications(): Observable<JobApplication[]> {
+    return this.http.get<JobApplication[]>(this.apiUrl);
+  }
+
+  getApplicationById(id: number): Observable<JobApplication> {
+    return this.http.get<JobApplication>(`${this.apiUrl}/${id}`);
+  }
+
+  getByStatus(status: string): Observable<JobApplication[]> {
+    return this.http.get<JobApplication[]>(`${this.apiUrl}/status/${status}`);
+  }
+
+  updateStatus(id: number, statusUpdate: StatusUpdate): Observable<JobApplication> {
+    return this.http.put<JobApplication>(`${this.apiUrl}/${id}`, statusUpdate);
+  }
+
+  updateApplication(id: number, request: JobApplicationRequest): Observable<JobApplication> {
+    return this.http.put<JobApplication>(`${this.apiUrl}/${id}`, request);
+  }
+
+  deleteApplication(id: number): Observable<string> {
+    return this.http.delete<string>(`${this.apiUrl}/${id}`);
   }
 }

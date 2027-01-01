@@ -1,0 +1,169 @@
+<div class="applications-status-container">
+  <div class="header">
+    <h1>Job Application Status Management</h1>
+    <p>Review, update and manage all student applications</p>
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    ✓ {{ successMessage }}
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="alert alert-error">
+    ✗ {{ errorMessage }}
+  </div>
+
+  <!-- Filters Section -->
+  <div class="filters-section">
+    <div class="filter-group">
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search by student name, email, or job title..."
+        [(ngModel)]="searchQuery"
+      />
+    </div>
+
+    <div class="filter-row">
+      <div class="filter-select">
+        <label>Filter by Status:</label>
+        <select [(ngModel)]="selectedStatus" class="status-select">
+          <option value="">All Statuses</option>
+          <option *ngFor="let option of statusOptions" [value]="option.value">
+            {{ option.label }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-select">
+        <label>Filter by Company:</label>
+        <select [(ngModel)]="selectedCompany" class="company-select">
+          <option value="">All Companies</option>
+          <option *ngFor="let company of companies" [value]="company">
+            {{ company }}
+          </option>
+        </select>
+      </div>
+
+      <button class="reset-btn" (click)="searchQuery = ''; selectedStatus = ''; selectedCompany = ''">
+        Reset Filters
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading applications...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!isLoading && filteredApplications.length === 0" class="empty-state">
+    <p>No applications found.</p>
+  </div>
+
+  <!-- Applications Table -->
+  <div *ngIf="!isLoading && filteredApplications.length > 0" class="table-container">
+    <table class="applications-table">
+      <thead>
+        <tr>
+          <th>Student Name</th>
+          <th>Email</th>
+          <th>Job Title</th>
+          <th>Company</th>
+          <th>Location</th>
+          <th>Application Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let application of filteredApplications" class="table-row">
+          <td class="student-name">
+            {{ application.student?.firstName }} {{ application.student?.lastName }}
+          </td>
+          <td class="email">{{ application.student?.email }}</td>
+          <td class="job-title">{{ application.job?.jobTitle }}</td>
+          <td class="company">{{ application.job?.companyName }}</td>
+          <td class="location">{{ application.job?.location }}</td>
+          <td class="application-date">{{ application.applicationDate }}</td>
+          <td class="status-cell">
+            <span [ngClass]="'badge ' + getStatusBadgeClass(application.status)">
+              {{ getStatusDisplayName(application.status) }}
+            </span>
+          </td>
+          <td class="actions">
+            <button
+              class="btn-update"
+              title="Update Status"
+              (click)="openStatusModal(application)"
+            >
+              Update Status
+            </button>
+            <button class="btn-delete" title="Delete" (click)="deleteApplication(application.id)">
+              Delete
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Status Update Modal -->
+  <div *ngIf="showModal" class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Update Application Status</h2>
+        <button class="close-btn" (click)="closeModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="app-info" *ngIf="selectedApplication">
+          <div class="info-row">
+            <label>Student:</label>
+            <span
+              >{{ selectedApplication.student?.firstName }}
+              {{ selectedApplication.student?.lastName }}</span
+            >
+          </div>
+          <div class="info-row">
+            <label>Job:</label>
+            <span>{{ selectedApplication.job?.jobTitle }} - {{ selectedApplication.job?.companyName }}</span>
+          </div>
+          <div class="info-row">
+            <label>Current Status:</label>
+            <span [ngClass]="'badge ' + getStatusBadgeClass(selectedApplication.status)">
+              {{ getStatusDisplayName(selectedApplication.status) }}
+            </span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="new-status">New Status:</label>
+          <select id="new-status" [(ngModel)]="newStatus.status" class="status-dropdown">
+            <option *ngFor="let option of statusOptions" [value]="option.value">
+              {{ option.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="comments">Comments (Optional):</label>
+          <textarea
+            id="comments"
+            [(ngModel)]="newStatus.comments"
+            class="comments-textarea"
+            placeholder="Add notes or feedback for the student..."
+            rows="4"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+        <button class="btn-submit" (click)="updateApplicationStatus()">Update Status</button>
+      </div>
+    </div>
+  </div>
+</div>
