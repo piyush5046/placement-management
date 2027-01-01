@@ -10,6 +10,13 @@ export interface Course {
   technology: string;
 }
 
+export interface CourseRequest {
+  courseName: string;
+  description: string;
+  duration: string;
+  technology: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CourseService {
   private readonly http = inject(HttpClient);
@@ -17,5 +24,21 @@ export class CourseService {
 
   getCourses(): Observable<Course[]> {
     return this.http.get<Course[]>(this.apiUrl);
+  }
+
+  getById(id: number): Observable<Course> {
+    return this.http.get<Course>(`${this.apiUrl}/${id}`);
+  }
+
+  create(request: CourseRequest): Observable<Course> {
+    return this.http.post<Course>(this.apiUrl, request);
+  }
+
+  update(id: number, request: CourseRequest): Observable<Course> {
+    return this.http.put<Course>(`${this.apiUrl}/${id}`, request);
+  }
+
+  delete(id: number): Observable<string> {
+    return this.http.delete<string>(`${this.apiUrl}/${id}`);
   }
 }

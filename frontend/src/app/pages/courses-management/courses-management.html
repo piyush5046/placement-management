@@ -1,0 +1,167 @@
+<main class="courses-management-page">
+  <header class="page-header">
+    <div>
+      <h1>Course Management</h1>
+      <p>Create, edit, and manage training courses.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" (click)="openModal()">
+        + Add Course
+      </button>
+      <a routerLink="/dashboard">Dashboard</a>
+    </div>
+  </header>
+
+  @if (message) {
+    <div class="message success">{{ message }}</div>
+  }
+  @if (errorMessage) {
+    <div class="message error">{{ errorMessage }}</div>
+  }
+
+  <!-- Filters -->
+  <section class="filters">
+    <div class="filter-group">
+      <label for="searchTerm">Search Courses:</label>
+      <input
+        id="searchTerm"
+        type="text"
+        [(ngModel)]="filters.searchTerm"
+        (keyup)="onFilterChange()"
+        placeholder="Search by course name or description..."
+      />
+    </div>
+    <div class="filter-group">
+      <label for="technology">Filter by Technology:</label>
+      <input
+        id="technology"
+        type="text"
+        [(ngModel)]="filters.technology"
+        (keyup)="onFilterChange()"
+        placeholder="Technology..."
+      />
+    </div>
+  </section>
+
+  @if (isLoading) {
+    <p class="loading">Loading courses...</p>
+  } @else if (courses.length === 0) {
+    <p class="no-data">No courses found.</p>
+  } @else {
+    <section class="courses-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Course Name</th>
+            <th>Description</th>
+            <th>Duration</th>
+            <th>Technology</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (course of courses; track course.id) {
+            <tr>
+              <td>{{ course.courseName }}</td>
+              <td>{{ course.description }}</td>
+              <td>{{ course.duration }}</td>
+              <td>{{ course.technology }}</td>
+              <td class="actions">
+                <button class="btn btn-edit" (click)="openModal(course)">Edit</button>
+                <button class="btn btn-delete" (click)="deleteCourse(course.id)">Delete</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+
+  <!-- Modal -->
+  @if (showModal) {
+    <div class="modal-backdrop">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>{{ isEditMode ? 'Edit Course' : 'Create New Course' }}</h2>
+          <button class="close-btn" (click)="closeModal()">×</button>
+        </div>
+
+        <div class="modal-body">
+          @if (message) {
+            <div class="message success">{{ message }}</div>
+          }
+          @if (errorMessage) {
+            <div class="message error">{{ errorMessage }}</div>
+          }
+
+          <form (ngSubmit)="submitForm()">
+            <div class="form-group">
+              <label for="courseName">Course Name *</label>
+              <input
+                id="courseName"
+                type="text"
+                [(ngModel)]="form.courseName"
+                name="courseName"
+                placeholder="e.g., Java Programming"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="description">Description *</label>
+              <textarea
+                id="description"
+                [(ngModel)]="form.description"
+                name="description"
+                placeholder="Course overview and key topics..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="duration">Duration *</label>
+              <input
+                id="duration"
+                type="text"
+                [(ngModel)]="form.duration"
+                name="duration"
+                placeholder="e.g., 3 months"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="technology">Technology *</label>
+              <input
+                id="technology"
+                type="text"
+                [(ngModel)]="form.technology"
+                name="technology"
+                placeholder="e.g., Java, Python, JavaScript"
+                required
+              />
+            </div>
+
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                (click)="closeModal()"
+                [disabled]="isSubmitting"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="isSubmitting"
+              >
+                {{ isSubmitting ? 'Saving...' : isEditMode ? 'Update Course' : 'Create Course' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  }
+</main>
