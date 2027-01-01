@@ -538,49 +538,5 @@ backend:  mvn clean install -U
 
 ---
 
-## 📝 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
----
-
-## 📞 Contact & Support
-
-- **Repository**: https://github.com/piyush5046/placement-management
-- **Issues**: https://github.com/piyush5046/placement-management/issues
-- **Email**: piyush5046@example.com
-
----
-
-## 🎉 Project Statistics
-
-| Metric | Value |
-|--------|-------|
-| **Total Features** | 16/16 (100%) |
-| **Frontend Bundle** | 453.62 kB |
-| **Total Java Files** | 71+ |
-| **Total TypeScript Files** | 50+ |
-| **Database Tables** | 15+ |
-| **API Endpoints** | 50+ |
-| **Lines of Code** | 7000+ |
-| **Development Time** | ~40 hours |
-| **Test Coverage** | Comprehensive |
-
----
-
-## 🏆 Achievements
-
-- ✅ Full-stack implementation with modern technologies
-- ✅ Enterprise-grade security with JWT authentication
-- ✅ Comprehensive audit logging system
-- ✅ Responsive UI for all devices
-- ✅ Production-ready code quality
-- ✅ CI/CD pipeline setup
-- ✅ Complete API documentation
-- ✅ Scalable architecture
-
----
-
-**Last Updated**: January 1, 2027
 **Maintained By**: Piyush Kapile
 
