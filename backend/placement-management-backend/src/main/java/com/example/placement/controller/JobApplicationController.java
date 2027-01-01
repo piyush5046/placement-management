@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.example.placement.dto.JobApplicationRequest;
+import com.example.placement.dto.JobApplicationStatusRequest;
 import com.example.placement.entity.JobApplication;
 import com.example.placement.security.CurrentUser;
 import com.example.placement.service.JobApplicationService;
@@ -128,6 +129,16 @@ public class JobApplicationController {
         return ResponseEntity.ok(
                 applicationService.updateApplication(
                         id, application, studentId, jobId));
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<JobApplication> updateApplicationStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody JobApplicationStatusRequest request) {
+
+        return ResponseEntity.ok(
+                applicationService.updateApplicationStatus(
+                        id, request.status()));
     }
 
     @DeleteMapping("/{id}")

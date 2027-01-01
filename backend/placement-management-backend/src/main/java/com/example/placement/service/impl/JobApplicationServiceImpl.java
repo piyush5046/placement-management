@@ -1,8 +1,10 @@
 package com.example.placement.service.impl;
 
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.placement.entity.Job;
 import com.example.placement.entity.JobApplication;
@@ -12,6 +14,7 @@ import com.example.placement.repository.JobRepository;
 import com.example.placement.repository.StudentRepository;
 import com.example.placement.security.Audit;
 import com.example.placement.service.JobApplicationService;
+import com.example.placement.service.NotificationService;
 
 @Service
 public class JobApplicationServiceImpl
@@ -20,15 +23,18 @@ public class JobApplicationServiceImpl
     private final JobApplicationRepository applicationRepository;
     private final StudentRepository studentRepository;
     private final JobRepository jobRepository;
+    private final NotificationService notificationService;
 
     public JobApplicationServiceImpl(
             JobApplicationRepository applicationRepository,
             StudentRepository studentRepository,
-            JobRepository jobRepository) {
+            JobRepository jobRepository,
+            NotificationService notificationService) {
 
         this.applicationRepository = applicationRepository;
         this.studentRepository = studentRepository;
         this.jobRepository = jobRepository;
+        this.notificationService = notificationService;
     }
 
     @Override
@@ -89,6 +95,7 @@ public class JobApplicationServiceImpl
 
     @Override
     @Audit(action = "UPDATE", entityType = "JobApplication")
+    @Transactional
     public JobApplication updateApplication(
             Long id,
             JobApplication applicationDetails,
@@ -97,6 +104,7 @@ public class JobApplicationServiceImpl
 
         JobApplication existingApplication =
                 getApplicationById(id);
+        String previousStatus = existingApplication.getStatus();
 
         existingApplication.setApplicationDate(
                 applicationDetails.getApplicationDate());
@@ -129,7 +137,31 @@ public class JobApplicationServiceImpl
             existingApplication.setJob(job);
         }
 
-        return applicationRepository.save(existingApplication);
+        JobApplication savedApplication =
+                applicationRepository.save(existingApplication);
+        if (!Objects.equals(previousStatus, savedApplication.getStatus())) {
+            notificationService.notifyApplicationStatusChanged(
+                    savedApplication);
+        }
+        return savedApplication;
+    }
+
+    @Override
+    @Audit(action = "UPDATE", entityType = "JobApplication")
+    @Transactional
+    public JobApplication updateApplicationStatus(Long id, String status) {
+        JobApplication application = getApplicationById(id);
+        String previousStatus = application.getStatus();
+        if (Objects.equals(previousStatus, status)) {
+            return application;
+        }
+
+        application.setStatus(status);
+        JobApplication savedApplication =
+                applicationRepository.save(application);
+        notificationService.notifyApplicationStatusChanged(
+                savedApplication);
+        return savedApplication;
     }
 
     @Override

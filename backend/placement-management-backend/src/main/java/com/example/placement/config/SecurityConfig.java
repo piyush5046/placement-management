@@ -41,7 +41,7 @@ public class SecurityConfig {
                 "http://127.0.0.1:4201",
                 "http://[::1]:4200"));
         configuration.setAllowedMethods(List.of(
-                "GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                "GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         configuration.setAllowCredentials(true);
 
@@ -101,6 +101,8 @@ public class SecurityConfig {
                     .hasAnyRole("ADMIN", "TRAINER")
                 .requestMatchers(HttpMethod.GET, "/api/applications/**")
                     .hasAnyRole("ADMIN", "STUDENT", "TRAINER")
+                .requestMatchers(HttpMethod.PATCH, "/api/applications/**")
+                    .hasRole("ADMIN")
                 .requestMatchers("/api/applications/**")
                     .hasAnyRole("ADMIN", "STUDENT")
                 .requestMatchers("/api/jobs/**")

@@ -27,5 +27,7 @@ public interface JobApplicationService {
             Long studentId,
             Long jobId);
 
+    JobApplication updateApplicationStatus(Long id, String status);
+
     void deleteApplication(Long id);
 }
