@@ -11,6 +11,8 @@ This document describes the enhanced CI/CD pipeline for the backend, which inclu
 - Uses Maven Surefire plugin to detect and execute tests
 - Publishes test results as GitHub check artifacts
 - Fails the build if critical tests fail
+- Runs the Spring context test against an isolated MySQL service with a generated test-only JWT secret
+- Publishes checks and PR comments when write permissions are available; fork and Dependabot PRs retain the uploaded test results artifact instead
 
 ### 2. **Code Coverage Analysis** 📊
 - JaCoCo (Java Code Coverage) integration

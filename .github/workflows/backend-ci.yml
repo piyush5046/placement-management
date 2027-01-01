@@ -13,6 +13,24 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: placement_db
+        ports:
+          - 127.0.0.1:3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
 
     strategy:
       matrix:
@@ -29,7 +47,15 @@ jobs:
           cache: maven
 
       - name: Run Maven verify (includes build, tests, and checks)
-        run: mvn -B verify -DskipTests=false
+        run: |
+          export JWT_SECRET="$(openssl rand -hex 32)"
+          mvn -B verify -DskipTests=false
+        env:
+          SPRING_DATASOURCE_URL: jdbc:mysql://localhost:3306/placement_db
+          SPRING_DATASOURCE_USERNAME: root
+          SPRING_DATASOURCE_PASSWORD: ''
+          SPRING_JPA_HIBERNATE_DDL_AUTO: update
+          JWT_EXPIRATION: '86400000'
         working-directory: backend/placement-management-backend
 
       - name: Generate code coverage report
@@ -84,7 +110,7 @@ jobs:
 
       - name: Publish test results
         uses: EnricoMi/publish-unit-test-result-action@v2
-        if: always()
+        if: always() && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.fork == false && github.actor != 'dependabot[bot]'))
         with:
           files: backend/placement-management-backend/target/surefire-reports/**/*.xml
           check_name: Backend Unit Tests
