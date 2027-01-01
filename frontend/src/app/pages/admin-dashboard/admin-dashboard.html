@@ -1,0 +1,118 @@
+<main class="admin-dashboard-container">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>Admin Panel</h2>
+    </div>
+    <nav class="sidebar-nav">
+      <a routerLink="/admin-dashboard" class="nav-link active">
+        <span class="icon">📊</span> Dashboard
+      </a>
+      <a routerLink="/courses" class="nav-link">
+        <span class="icon">📚</span> Courses
+      </a>
+      <a routerLink="/batches" class="nav-link">
+        <span class="icon">👥</span> Batches
+      </a>
+      <a routerLink="/jobs" class="nav-link">
+        <span class="icon">💼</span> Jobs
+      </a>
+      <a routerLink="/applications" class="nav-link">
+        <span class="icon">📝</span> Applications
+      </a>
+      <a routerLink="/enrollments" class="nav-link">
+        <span class="icon">✅</span> Enrollments
+      </a>
+      <a routerLink="/attendance" class="nav-link">
+        <span class="icon">📋</span> Attendance
+      </a>
+      <a routerLink="/assessments" class="nav-link">
+        <span class="icon">📊</span> Assessments
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" (click)="logout()">Logout</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="dashboard-header">
+      <h1>Welcome to Admin Dashboard</h1>
+      <p>Manage all platform operations and resources</p>
+    </header>
+
+    <div class="dashboard-content">
+      <div *ngIf="isLoading" class="loading">
+        <p>Loading statistics...</p>
+      </div>
+
+      <div *ngIf="!isLoading && errorMessage" class="error-message">
+        <p>{{ errorMessage }}</p>
+      </div>
+
+      <div *ngIf="!isLoading" class="stats-grid">
+        <div class="stat-card users-card">
+          <div class="stat-icon">👤</div>
+          <div class="stat-info">
+            <h3>Total Users</h3>
+            <p class="stat-number">{{ stats.totalUsers }}</p>
+          </div>
+        </div>
+
+        <div class="stat-card courses-card">
+          <div class="stat-icon">📚</div>
+          <div class="stat-info">
+            <h3>Total Courses</h3>
+            <p class="stat-number">{{ stats.totalCourses }}</p>
+          </div>
+        </div>
+
+        <div class="stat-card batches-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-info">
+            <h3>Total Batches</h3>
+            <p class="stat-number">{{ stats.totalBatches }}</p>
+          </div>
+        </div>
+
+        <div class="stat-card jobs-card">
+          <div class="stat-icon">💼</div>
+          <div class="stat-info">
+            <h3>Total Jobs</h3>
+            <p class="stat-number">{{ stats.totalJobs }}</p>
+          </div>
+        </div>
+
+        <div class="stat-card applications-card">
+          <div class="stat-icon">📝</div>
+          <div class="stat-info">
+            <h3>Applications Received</h3>
+            <p class="stat-number">{{ stats.totalApplications }}</p>
+          </div>
+        </div>
+
+        <div class="stat-card enrollments-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-info">
+            <h3>Total Enrollments</h3>
+            <p class="stat-number">{{ stats.totalEnrollments }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="!isLoading" class="quick-actions">
+        <h2>Quick Actions</h2>
+        <div class="action-buttons">
+          <a routerLink="/courses" class="action-btn create-btn">
+            <span>➕</span> Create Course
+          </a>
+          <a routerLink="/batches" class="action-btn create-btn">
+            <span>➕</span> Create Batch
+          </a>
+          <a routerLink="/jobs" class="action-btn create-btn">
+            <span>➕</span> Create Job
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
