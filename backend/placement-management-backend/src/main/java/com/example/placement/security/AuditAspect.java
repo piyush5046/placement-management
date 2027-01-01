@@ -6,6 +6,8 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.springframework.stereotype.Component;
 
+import java.lang.reflect.InvocationTargetException;
+
 @Aspect
 @Component
 public class AuditAspect {
@@ -18,63 +20,43 @@ public class AuditAspect {
 
     @Around("@annotation(audit)")
     public Object auditMethod(ProceedingJoinPoint joinPoint, Audit audit) throws Throwable {
-        Object[] args = joinPoint.getArgs();
-        Object oldValue = null;
-        Long entityId = null;
-
-        // Try to extract the entity ID and old value from arguments
-        for (Object arg : args) {
-            if (arg != null && arg.getClass().getSimpleName().equals("Long")) {
-                entityId = (Long) arg;
-                break;
-            }
-        }
-
-        // If entityId not found as Long, try to get it from object field
-        if (entityId == null) {
-            for (Object arg : args) {
-                if (arg != null && !arg.getClass().isPrimitive() && 
-                    !arg.getClass().getName().startsWith("java.lang.String")) {
-                    try {
-                        if (arg.getClass().getDeclaredField("id") != null) {
-                            arg.getClass().getDeclaredField("id").setAccessible(true);
-                            Object idValue = arg.getClass().getDeclaredField("id").get(arg);
-                            if (idValue instanceof Long) {
-                                entityId = (Long) idValue;
-                                break;
-                            }
-                        }
-                    } catch (NoSuchFieldException e) {
-                        // Continue searching
-                    }
-                }
-            }
-        }
-
-        // Store old value if updating
-        if ("UPDATE".equals(audit.action())) {
-            for (Object arg : args) {
-                if (arg != null && !arg.getClass().isPrimitive() && 
-                    !arg.getClass().getName().startsWith("java.lang.")) {
-                    oldValue = arg;
-                    break;
-                }
-            }
-        }
-
         Object result = joinPoint.proceed();
+        Long entityId = resolveEntityId(result, joinPoint.getArgs());
 
         if (entityId != null) {
             String action = audit.action();
             String entityType = audit.entityType().isEmpty() ? 
                 getEntityTypeFromMethod(joinPoint) : audit.entityType();
-            
             String description = action + " " + entityType;
-            
-            auditService.logAudit(action, entityType, entityId, oldValue, result, description);
+            auditService.logAudit(action, entityType, entityId, description);
         }
 
         return result;
+    }
+
+    private Long resolveEntityId(Object result, Object[] args) {
+        if (result instanceof Long id) {
+            return id;
+        }
+
+        if (result != null) {
+            try {
+                Object id = result.getClass().getMethod("getId").invoke(result);
+                if (id instanceof Long entityId) {
+                    return entityId;
+                }
+            } catch (NoSuchMethodException | IllegalAccessException
+                     | InvocationTargetException ignored) {
+                // Fall back to an ID argument for operations that return no entity.
+            }
+        }
+
+        for (Object arg : args) {
+            if (arg instanceof Long id) {
+                return id;
+            }
+        }
+        return null;
     }
 
     private String getEntityTypeFromMethod(ProceedingJoinPoint joinPoint) {

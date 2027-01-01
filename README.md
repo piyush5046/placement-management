@@ -315,6 +315,11 @@ Audit Logs:  GET /audit-logs
 Routes:      GET /audit-logs/routes, POST /audit-logs/route
 ```
 
+Successful create, update, and delete operations for students, jobs, applications,
+enrollments, attendance, assessments, batches, and courses are recorded with the
+acting user, action, entity type, entity ID, and timestamp. Audit entries omit
+entity payloads so student and application details are not copied into the log.
+
 ### Example Request/Response
 
 #### Login Request
