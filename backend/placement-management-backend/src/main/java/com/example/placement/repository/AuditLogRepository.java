@@ -23,6 +23,9 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
 
     Page<AuditLog> findByTimestampBetween(LocalDateTime startTime, LocalDateTime endTime, Pageable pageable);
 
+    @Query("SELECT al FROM AuditLog al WHERE al.user = :user AND al.action = :action ORDER BY al.timestamp DESC")
+    Page<AuditLog> findByUserAndAction(@Param("user") User user, @Param("action") String action, Pageable pageable);
+
     @Query("SELECT al FROM AuditLog al WHERE al.user = :user AND al.entityType = :entityType ORDER BY al.timestamp DESC")
     List<AuditLog> findByUserAndEntityType(@Param("user") User user, @Param("entityType") String entityType);
 
