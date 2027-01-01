@@ -21,12 +21,13 @@
     </div>
 
     <div *ngIf="!isLoading" class="profile-form">
-      <form (ngSubmit)="saveProfile()" [formGroup]="null">
+      <form (ngSubmit)="saveProfile()">
         <div class="form-group">
           <label for="name">Full Name <span class="required">*</span></label>
           <input
             type="text"
             id="name"
+            name="name"
             [(ngModel)]="profile.name"
             [readonly]="!isEditing"
             placeholder="Enter your full name"
@@ -40,6 +41,7 @@
           <input
             type="email"
             id="email"
+            name="email"
             [(ngModel)]="profile.email"
             readonly
             placeholder="Email (set at registration)"
@@ -53,6 +55,7 @@
           <input
             type="tel"
             id="phone"
+            name="phone"
             [(ngModel)]="profile.phone"
             [readonly]="!isEditing"
             placeholder="Enter your phone number"
@@ -67,6 +70,7 @@
           <input
             type="text"
             id="qualification"
+            name="qualification"
             [(ngModel)]="profile.qualification"
             [readonly]="!isEditing"
             placeholder="e.g., B.Tech (CSE), M.Sc (Physics)"
@@ -79,6 +83,7 @@
           <label for="address">Address <span class="required">*</span></label>
           <textarea
             id="address"
+            name="address"
             [(ngModel)]="profile.address"
             [readonly]="!isEditing"
             placeholder="Enter your address"

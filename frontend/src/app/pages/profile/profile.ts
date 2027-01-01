@@ -1,10 +1,9 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { timeout } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
-import { StudentService, Student } from '../../services/student.service';
+import { StudentService } from '../../services/student.service';
 
 @Component({
   selector: 'app-profile',
@@ -15,7 +14,6 @@ import { StudentService, Student } from '../../services/student.service';
 export class Profile implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly studentService = inject(StudentService);
-  private readonly router = inject(Router);
 
   isLoading = true;
   isSaving = false;
@@ -52,13 +50,13 @@ export class Profile implements OnInit {
     this.successMessage = '';
 
     this.studentService
-      .getStudentById(Number(this.studentId))
+      .getById(Number(this.studentId))
       .pipe(timeout(10000))
       .subscribe({
         next: (student) => {
           this.profile = {
             name: student.name || '',
-            email: student.user?.email || '',
+            email: student.email || '',
             phone: student.phone || '',
             qualification: student.qualification || '',
             address: student.address || '',
@@ -99,13 +97,14 @@ export class Profile implements OnInit {
 
     const updateData = {
       name: this.profile.name,
+      email: this.profile.email,
       phone: this.profile.phone,
       qualification: this.profile.qualification,
       address: this.profile.address,
     };
 
     this.studentService
-      .updateStudent(Number(this.studentId), updateData)
+      .update(Number(this.studentId), updateData)
       .pipe(timeout(10000))
       .subscribe({
         next: () => {
