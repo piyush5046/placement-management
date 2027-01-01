@@ -7,6 +7,7 @@ import { Courses } from './pages/courses/courses';
 import { Register } from './pages/register/register';
 import { Jobs } from './pages/jobs/jobs';
 import { Applications } from './pages/applications/applications';
+import { ApplicationsStatus } from './pages/applications-status/applications-status';
 import { AttendancePage } from './pages/attendance/attendance';
 import { Assessments } from './pages/assessments/assessments';
 import { Enrollments } from './pages/enrollments/enrollments';
@@ -26,6 +27,7 @@ export const routes: Routes = [
   { path: 'jobs', component: Jobs, canActivate: [authGuard] },
   { path: 'jobs-management', component: JobsManagement, canActivate: [authGuard] },
   { path: 'applications', component: Applications, canActivate: [authGuard] },
+  { path: 'applications-status', component: ApplicationsStatus, canActivate: [authGuard] },
   { path: 'enrollments', component: Enrollments, canActivate: [authGuard] },
   { path: 'attendance', component: AttendancePage, canActivate: [authGuard] },
   { path: 'assessments', component: Assessments, canActivate: [authGuard] },
