@@ -1,0 +1,183 @@
+<div class="enrollments-container">
+  <div class="header">
+    <h1>Enrollments Management</h1>
+    <a routerLink="/dashboard" class="btn btn-secondary">← Back to Dashboard</a>
+  </div>
+
+  @if (message) {
+    <div class="alert alert-success">{{ message }}</div>
+  }
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  @if (userRole === 'ADMIN') {
+    <button class="btn btn-primary" (click)="openModal()">+ Add Enrollment</button>
+  }
+
+  <!-- Filters Section -->
+  @if (userRole === 'ADMIN') {
+    <div class="filters">
+      <div class="filter-group">
+        <label>Filter by Student:</label>
+        <select [(ngModel)]="filters.studentId">
+          <option value="">All Students</option>
+          @for (student of students; track student.id) {
+            <option [value]="student.id">{{ student.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Filter by Batch:</label>
+        <select [(ngModel)]="filters.batchId">
+          <option value="">All Batches</option>
+          @for (batch of batches; track batch.id) {
+            <option [value]="batch.id">{{ batch.batchName }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Filter by Status:</label>
+        <select [(ngModel)]="filters.status">
+          <option value="">All Statuses</option>
+          <option value="ACTIVE">ACTIVE</option>
+          <option value="INACTIVE">INACTIVE</option>
+          <option value="COMPLETED">COMPLETED</option>
+        </select>
+      </div>
+
+      <button class="btn btn-secondary" (click)="applyFilters()">Apply Filters</button>
+      <button class="btn btn-secondary" (click)="resetFilters()">Reset</button>
+    </div>
+  }
+
+  <!-- Loading State -->
+  @if (isLoading) {
+    <div class="loading">Loading enrollments...</div>
+  } @else if (enrollments.length === 0) {
+    <div class="empty-state">
+      @if (userRole === 'STUDENT') {
+        <p>You are not enrolled in any batches yet.</p>
+      } @else {
+        <p>No enrollments found.</p>
+      }
+    </div>
+  } @else {
+    <!-- Enrollments Table -->
+    <div class="table-container">
+      <table class="enrollments-table">
+        <thead>
+          <tr>
+            @if (userRole === 'ADMIN') {
+              <th>Student</th>
+            }
+            <th>Batch</th>
+            <th>Course</th>
+            <th>Enrollment Date</th>
+            <th>Status</th>
+            @if (userRole === 'ADMIN') {
+              <th>Actions</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (enrollment of enrollments; track enrollment.id) {
+            <tr>
+              @if (userRole === 'ADMIN') {
+                <td>{{ enrollment.student?.name || 'Unknown' }}</td>
+              }
+              <td>{{ enrollment.batch?.batchName || 'Unknown' }}</td>
+              <td>{{ enrollment.batch?.course?.courseName || 'Unknown' }}</td>
+              <td>{{ enrollment.enrollmentDate }}</td>
+              <td>
+                <span [class]="'status status-' + enrollment.status.toLowerCase()">
+                  {{ enrollment.status }}
+                </span>
+              </td>
+              @if (userRole === 'ADMIN') {
+                <td class="actions">
+                  <button class="btn btn-sm btn-edit" (click)="openModal(enrollment)">Edit</button>
+                  <button class="btn btn-sm btn-delete" (click)="deleteEnrollment(enrollment.id)">Delete</button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- Modal for Add/Edit -->
+  @if (showModal) {
+    <div class="modal-overlay" (click)="closeModal()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>{{ isEditMode ? 'Edit Enrollment' : 'Add Enrollment' }}</h2>
+          <button class="close-btn" (click)="closeModal()">×</button>
+        </div>
+
+        <div class="modal-body">
+          @if (errorMessage) {
+            <div class="alert alert-error">{{ errorMessage }}</div>
+          }
+
+          <div class="form-group">
+            <label>Student <span class="required">*</span></label>
+            <select [(ngModel)]="form.studentId" [disabled]="isEditMode">
+              <option value="">Select a student</option>
+              @for (student of students; track student.id) {
+                <option [value]="student.id">{{ student.name }} ({{ student.email }})</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Batch <span class="required">*</span></label>
+            <select [(ngModel)]="form.batchId" [disabled]="isEditMode">
+              <option value="">Select a batch</option>
+              @for (batch of batches; track batch.id) {
+                <option [value]="batch.id">
+                  {{ batch.batchName }} ({{ batch.course?.courseName }})
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Enrollment Date <span class="required">*</span></label>
+            <input
+              type="date"
+              [(ngModel)]="form.enrollmentDate"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Status <span class="required">*</span></label>
+            <select [(ngModel)]="form.status">
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="INACTIVE">INACTIVE</option>
+              <option value="COMPLETED">COMPLETED</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" (click)="closeModal()" [disabled]="isSubmitting">
+            Cancel
+          </button>
+          <button
+            class="btn btn-primary"
+            (click)="submitForm()"
+            [disabled]="isSubmitting"
+          >
+            {{ isSubmitting ? 'Submitting...' : isEditMode ? 'Update' : 'Create' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
