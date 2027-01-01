@@ -21,7 +21,6 @@ A comprehensive full-stack web application for managing academic placements, stu
 11. [Deployment](#deployment)
 12. [Contributing](#contributing)
 13. [Troubleshooting](#troubleshooting)
-14. [License](#license)
 
 ---
 
