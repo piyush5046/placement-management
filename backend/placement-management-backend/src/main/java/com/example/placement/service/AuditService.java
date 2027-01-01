@@ -62,6 +62,38 @@ public class AuditService {
         }
     }
 
+    public void logRoute(String route) {
+        try {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            
+            if (authentication == null || !authentication.isAuthenticated()) {
+                return;
+            }
+
+            String username = authentication.getName();
+            User user = userRepository.findByUsername(username).orElse(null);
+
+            if (user == null) {
+                return;
+            }
+
+            AuditLog auditLog = new AuditLog(
+                user,
+                "ROUTE_NAVIGATION",
+                "ROUTE",
+                0L,
+                null,
+                route,
+                LocalDateTime.now(),
+                "User navigated to " + route
+            );
+
+            auditLogRepository.save(auditLog);
+        } catch (Exception e) {
+            System.err.println("Error logging route: " + e.getMessage());
+        }
+    }
+
     public Page<AuditLog> getAllAuditLogs(Pageable pageable) {
         return auditLogRepository.findAll(pageable);
     }
@@ -82,6 +114,14 @@ public class AuditService {
         return auditLogRepository.findByAction(action, pageable);
     }
 
+    public Page<AuditLog> getAuditLogsByUserAndAction(Long userId, String action, Pageable pageable) {
+        User user = userRepository.findById(userId).orElse(null);
+        if (user == null) {
+            return Page.empty(pageable);
+        }
+        return auditLogRepository.findByUserAndAction(user, action, pageable);
+    }
+
     public Page<AuditLog> getAuditLogsByDateRange(LocalDateTime startTime, LocalDateTime endTime, Pageable pageable) {
         return auditLogRepository.findByTimestampBetween(startTime, endTime, pageable);
     }
@@ -100,5 +140,15 @@ public class AuditService {
 
     public Page<AuditLog> getRecentAuditsByUser(Long userId, LocalDateTime startTime, Pageable pageable) {
         return auditLogRepository.findRecentAuditsByUser(userId, startTime, pageable);
+    }
+
+    public boolean isCurrentUser(Long userId) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return false;
+        }
+        String username = authentication.getName();
+        User user = userRepository.findByUsername(username).orElse(null);
+        return user != null && user.getId().equals(userId);
     }
 }

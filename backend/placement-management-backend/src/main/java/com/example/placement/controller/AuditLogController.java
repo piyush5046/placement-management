@@ -25,6 +25,30 @@ public class AuditLogController {
         this.auditService = auditService;
     }
 
+    @PostMapping("/route")
+    public ResponseEntity<String> logRoute(@RequestParam String route) {
+        auditService.logRoute(route);
+        return ResponseEntity.ok("Route logged successfully");
+    }
+
+    @GetMapping("/routes")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Page<AuditLogResponse>> getRouteAuditLogs(Pageable pageable) {
+        Page<AuditLog> auditLogs = auditService.getAuditLogsByAction("ROUTE_NAVIGATION", pageable);
+        Page<AuditLogResponse> response = auditLogs.map(this::convertToResponse);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/routes/user/{userId}")
+    @PreAuthorize("hasRole('ADMIN') or @auditService.isCurrentUser(#userId)")
+    public ResponseEntity<Page<AuditLogResponse>> getUserRouteAuditLogs(
+            @PathVariable Long userId,
+            Pageable pageable) {
+        Page<AuditLog> auditLogs = auditService.getAuditLogsByUserAndAction(userId, "ROUTE_NAVIGATION", pageable);
+        Page<AuditLogResponse> response = auditLogs.map(this::convertToResponse);
+        return ResponseEntity.ok(response);
+    }
+
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Page<AuditLogResponse>> getAllAuditLogs(Pageable pageable) {

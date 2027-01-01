@@ -31,6 +31,28 @@ export class AuditService {
 
   constructor(private http: HttpClient) {}
 
+  logRoute(route: string): Observable<string> {
+    return this.http.post<string>(`${this.apiUrl}/route?route=${encodeURIComponent(route)}`, {});
+  }
+
+  getRouteAuditLogs(page: number = 0, size: number = 10): Observable<AuditLogPage> {
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString())
+      .set('sort', 'timestamp,desc');
+    
+    return this.http.get<AuditLogPage>(`${this.apiUrl}/routes`, { params });
+  }
+
+  getUserRouteAuditLogs(userId: number, page: number = 0, size: number = 10): Observable<AuditLogPage> {
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString())
+      .set('sort', 'timestamp,desc');
+    
+    return this.http.get<AuditLogPage>(`${this.apiUrl}/routes/user/${userId}`, { params });
+  }
+
   getAllAuditLogs(page: number = 0, size: number = 10): Observable<AuditLogPage> {
     let params = new HttpParams()
       .set('page', page.toString())
