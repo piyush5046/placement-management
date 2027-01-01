@@ -1,0 +1,178 @@
+<main class="batches-page">
+  <header class="page-header">
+    <div>
+      <h1>Batch Management</h1>
+      <p>Manage training batches and their schedules.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" (click)="openModal()" *ngIf="canDelete(batches[0] || {})">
+        + Add Batch
+      </button>
+      <a routerLink="/dashboard">Dashboard</a>
+    </div>
+  </header>
+
+  @if (message) {
+    <div class="message success">{{ message }}</div>
+  }
+  @if (errorMessage) {
+    <div class="message error">{{ errorMessage }}</div>
+  }
+
+  <!-- Filters -->
+  <section class="filters">
+    <div class="filter-group">
+      <label>Filter by Course:</label>
+      <select [(ngModel)]="filters.courseId" (change)="onFilterChange()">
+        <option [value]="0">All Courses</option>
+        @for (course of courses; track course.id) {
+          <option [value]="course.id">{{ course.courseName }}</option>
+        }
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Filter by Trainer:</label>
+      <input
+        type="text"
+        [(ngModel)]="filters.trainerName"
+        (keyup)="onFilterChange()"
+        placeholder="Trainer name..."
+      />
+    </div>
+  </section>
+
+  @if (isLoading) {
+    <p class="loading">Loading batches...</p>
+  } @else if (batches.length === 0) {
+    <p class="no-data">No batches found.</p>
+  } @else {
+    <section class="batches-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Batch Name</th>
+            <th>Course</th>
+            <th>Trainer</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (batch of batches; track batch.id) {
+            <tr>
+              <td>{{ batch.batchName }}</td>
+              <td>{{ getCourseName(batch.course?.id) }}</td>
+              <td>{{ batch.trainerName }}</td>
+              <td>{{ batch.startDate }}</td>
+              <td>{{ batch.endDate }}</td>
+              <td class="actions">
+                @if (canEdit(batch)) {
+                  <button class="btn btn-edit" (click)="openModal(batch)">Edit</button>
+                }
+                @if (canDelete(batch)) {
+                  <button class="btn btn-delete" (click)="deleteBatch(batch.id)">Delete</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+
+  <!-- Modal -->
+  @if (showModal) {
+    <div class="modal-backdrop">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>{{ isEditMode ? 'Edit Batch' : 'Create New Batch' }}</h2>
+          <button class="close-btn" (click)="closeModal()">×</button>
+        </div>
+
+        <div class="modal-body">
+          @if (message) {
+            <div class="message success">{{ message }}</div>
+          }
+          @if (errorMessage) {
+            <div class="message error">{{ errorMessage }}</div>
+          }
+
+          <form (ngSubmit)="submitForm()">
+            <div class="form-group">
+              <label for="batchName">Batch Name *</label>
+              <input
+                id="batchName"
+                type="text"
+                [(ngModel)]="form.batchName"
+                name="batchName"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="courseId">Course *</label>
+              <select [(ngModel)]="form.courseId" name="courseId" id="courseId" required>
+                <option [value]="0">Select a course</option>
+                @for (course of courses; track course.id) {
+                  <option [value]="course.id">{{ course.courseName }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="trainerName">Trainer Name *</label>
+              <input
+                id="trainerName"
+                type="text"
+                [(ngModel)]="form.trainerName"
+                name="trainerName"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="startDate">Start Date *</label>
+              <input
+                id="startDate"
+                type="date"
+                [(ngModel)]="form.startDate"
+                name="startDate"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="endDate">End Date *</label>
+              <input
+                id="endDate"
+                type="date"
+                [(ngModel)]="form.endDate"
+                name="endDate"
+                required
+              />
+            </div>
+
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                (click)="closeModal()"
+                [disabled]="isSubmitting"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="isSubmitting"
+              >
+                {{ isSubmitting ? 'Saving...' : isEditMode ? 'Update Batch' : 'Create Batch' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  }
+</main>
