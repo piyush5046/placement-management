@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
+
       - name: Check for workflow files
         run: |
           if [ -f .github/workflows/frontend-ci.yml ]; then
@@ -19,7 +19,7 @@ jobs:
             echo "✗ Frontend CI workflow missing"
             exit 1
           fi
-          
+
           if [ -f .github/workflows/backend-ci.yml ]; then
             echo "✓ Backend CI workflow found"
           else
@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
+
       - name: Check if files have YAML syntax
         run: |
           if command -v yamllint &> /dev/null; then
